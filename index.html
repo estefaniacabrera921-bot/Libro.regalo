@@ -768,7 +768,7 @@
         requestAnimationFrame(() => {
           resizeCanvas();
           const hist = coloringState[idx].history;
-                  si (hist.length > 0) {
+                  if (hist.length > 0) {
           const img = new Image();
           img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           img.src = hist[hist.length - 1];
