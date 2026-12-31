@@ -11,7 +11,7 @@
       --ink: #3c2a26;
       --accent: #a65d57;
       --accent-dark: #854641;
-      --gold: #c9a86a;
+      --soft: #ead9cf;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,12 +28,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
     }
     .page.active { display: flex; }
     .card {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: var(--card);
       border-radius: 20px;
       padding: 24px;
@@ -41,35 +40,54 @@
       text-align: center;
     }
     h1, h2 { margin: 0 0 8px; }
-    p { margin: 0 0 14px; line-height: 1.5; }
+    p { margin: 0 0 12px; line-height: 1.55; }
+    .note {
+      background: #fdf5ef;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      text-align: left;
+      font-size: 15px;
+    }
+    .note-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #dcc7ba;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 64px;
+    }
     button {
       border: 0;
       border-radius: 999px;
-      padding: 12px 22px;
-      font-size: 16px;
+      padding: 11px 20px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       background: var(--accent);
       color: #fff;
     }
     button:hover { background: var(--accent-dark); }
-    button.secondary {
-      background: #ead9cf;
-      color: var(--ink);
-    }
+    button.secondary { background: var(--soft); color: var(--ink); }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      margin: 12px 0;
+      margin: 10px 0;
     }
     .swatch {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 2px solid #fff;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
       cursor: pointer;
     }
     .swatch.active { outline: 3px solid var(--ink); }
@@ -126,19 +144,22 @@
 <body>
   <canvas id="celebration-canvas"></canvas>
 
-  <!-- Portada -->
+  <!-- 1. Portada -->
   <section id="page-1" class="page active">
     <div class="card">
       <h1>Mi Libro de Regalo</h1>
-      <p>Un pequeño espacio para colorear y armar el rompecabezas.</p>
+      <div class="note">
+        <strong>Dedicatoria:</strong> Escribí acá tu mensaje de apertura para quien reciba este libro.
+      </div>
       <button id="start-btn" type="button">Comenzar</button>
     </div>
   </section>
 
-  <!-- Láminas para colorear -->
+  <!-- 2. Láminas + mensaje por página -->
   <section id="page-2" class="page">
     <div class="card">
       <h2 id="drawing-title">Lámina 1 de 3</h2>
+      <p id="drawing-message" class="note"></p>
       <div class="toolbar" id="palette"></div>
       <div class="canvas-wrap">
         <canvas id="paint-canvas" width="800" height="600"></canvas>
@@ -148,6 +169,10 @@
         <button id="undo-btn" class="secondary" type="button">Deshacer</button>
         <button id="clear-btn" class="secondary" type="button">Limpiar</button>
       </div>
+      <label class="note" style="display:block;">
+        <strong>Nota personal para esta lámina (opcional):</strong>
+        <textarea id="custom-note" class="note-input" placeholder="Agregá una frase o recuerdo..."></textarea>
+      </label>
       <div class="nav">
         <button id="prev-btn" class="secondary" type="button">Anterior</button>
         <button id="next-btn" type="button">Siguiente</button>
@@ -155,7 +180,7 @@
     </div>
   </section>
 
-  <!-- Rompecabezas -->
+  <!-- 3. Rompecabezas -->
   <section id="page-3" class="page">
     <div class="card">
       <h2>Rompecabezas</h2>
@@ -163,38 +188,69 @@
       <div id="puzzle-board" class="puzzle-board"></div>
       <div class="nav">
         <button id="back-to-drawings-btn" class="secondary" type="button">Volver a dibujos</button>
-        <button id="shuffle-btn" type="button">Mezclar</button>
+        <button id="to-finale-btn" type="button">Ver mensaje final</button>
+      </div>
+      <div class="toolbar">
+        <button id="shuffle-btn" class="secondary" type="button">Mezclar piezas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Cierre / Carta final -->
+  <section id="page-4" class="page">
+    <div class="card">
+      <h2>Para el final</h2>
+      <div class="note">
+        Gracias por recorrer estas páginas. Acá podés dejar tu cierre definitivo, una promesa o un saludo.
+      </div>
+      <div class="nav">
+        <button id="back-to-puzzle-btn" class="secondary" type="button">Volver al puzzle</button>
+        <button id="restart-btn" type="button">Volver al inicio</button>
       </div>
     </div>
   </section>
 
   <script>
     const drawings = [
-      { title: "Lámina 1 de 3", src: "dibujo1.png" },
-      { title: "Lámina 2 de 3", src: "dibujo2.png" },
-      { title: "Lámina 3 de 3", src: "dibujo3.png" }
+      {
+        title: "Lámina 1 de 3",
+        src: "dibujo1.png",
+        message: "Mensaje de la lámina 1: un primer color para empezar el recorrido."
+      },
+      {
+        title: "Lámina 2 de 3",
+        src: "dibujo2.png",
+        message: "Mensaje de la lámina 2: lo que se construye paso a paso también queda."
+      },
+      {
+        title: "Lámina 3 de 3",
+        src: "dibujo3.png",
+        message: "Mensaje de la lámina 3: última hoja antes de armar la imagen completa."
+      }
     ];
     const colors = ["#A65D57", "#C9A86A", "#E09F8D", "#8B4A4A", "#6D8A7D", "#5B7596", "#FFFFFF"];
 
     const pages = {
       1: document.getElementById("page-1"),
       2: document.getElementById("page-2"),
-      3: document.getElementById("page-3")
+      3: document.getElementById("page-3"),
+      4: document.getElementById("page-4")
     };
 
-    let currentPage = 1;
     let currentDrawing = 0;
     let currentColor = colors[0];
     let isDrawing = false;
     const histories = drawings.map(() => []);
+    const customNotes = drawings.map(() => "");
 
     const paintCanvas = document.getElementById("paint-canvas");
     const ctx = paintCanvas.getContext("2d");
     const drawingImg = document.getElementById("drawing-img");
     const drawingTitle = document.getElementById("drawing-title");
+    const drawingMessage = document.getElementById("drawing-message");
+    const customNoteInput = document.getElementById("custom-note");
 
     function showPage(pageNumber) {
-      currentPage = pageNumber;
       Object.keys(pages).forEach((key) => {
         pages[key].classList.toggle("active", Number(key) === pageNumber);
       });
@@ -220,14 +276,15 @@
 
     function saveHistory() {
       histories[currentDrawing].push(paintCanvas.toDataURL());
-      if (histories[currentDrawing].length > 20) {
-        histories[currentDrawing].shift();
-      }
+      if (histories[currentDrawing].length > 20) histories[currentDrawing].shift();
     }
 
     function loadDrawing(index) {
+      customNotes[currentDrawing] = customNoteInput.value;
       currentDrawing = index;
       drawingTitle.textContent = drawings[index].title;
+      drawingMessage.textContent = drawings[index].message;
+      customNoteInput.value = customNotes[index];
       drawingImg.src = drawings[index].src;
       ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
 
@@ -238,6 +295,10 @@
         img.src = hist[hist.length - 1];
       }
     }
+
+    customNoteInput.addEventListener("input", () => {
+      customNotes[currentDrawing] = customNoteInput.value;
+    });
 
     function getPointerPos(event) {
       const rect = paintCanvas.getBoundingClientRect();
@@ -282,17 +343,15 @@
     });
 
     document.getElementById("prev-btn").addEventListener("click", () => {
-      if (currentDrawing > 0) {
-        loadDrawing(currentDrawing - 1);
-      } else {
-        showPage(1);
-      }
+      if (currentDrawing > 0) loadDrawing(currentDrawing - 1);
+      else showPage(1);
     });
 
     document.getElementById("next-btn").addEventListener("click", () => {
       if (currentDrawing < drawings.length - 1) {
         loadDrawing(currentDrawing + 1);
       } else {
+        customNotes[currentDrawing] = customNoteInput.value;
         showPage(3);
         renderPuzzle();
       }
@@ -362,6 +421,9 @@
     }
 
     document.getElementById("back-to-drawings-btn").addEventListener("click", () => showPage(2));
+    document.getElementById("to-finale-btn").addEventListener("click", () => showPage(4));
+    document.getElementById("back-to-puzzle-btn").addEventListener("click", () => showPage(3));
+    document.getElementById("restart-btn").addEventListener("click", () => showPage(1));
     document.getElementById("shuffle-btn").addEventListener("click", shuffleTiles);
 
     function launchCelebration() {
